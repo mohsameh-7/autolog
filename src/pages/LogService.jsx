@@ -74,7 +74,7 @@ export default function LogService() {
   }
 
   return (
-    <section>
+    <main className="container">
       <h1>{id ? "Edit service" : "Log a service"}</h1>
       <p className="sub">Record what was done and the odometer reading.</p>
       <div className="card">
@@ -119,6 +119,6 @@ export default function LogService() {
           </div>
         </form>
       </div>
-    </section>
+  </main>
   );
 }

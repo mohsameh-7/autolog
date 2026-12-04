@@ -431,6 +431,115 @@ function HistoryPage() {
   );
 }
 
+function FuelCalculator() {
+  const [distance, setDistance] = useState("");
+  const [consumption, setConsumption] = useState("");
+  const [price, setPrice] = useState("");
+  const [passengers, setPassengers] = useState("1");
+
+  const valid =
+    Number(distance) > 0 &&
+    Number(consumption) > 0 &&
+    Number(price) > 0 &&
+    Number.isInteger(Number(passengers)) && Number(passengers) > 0;;
+
+  const fuelNeeded = valid
+    ? (Number(distance) * Number(consumption)) / 100
+    : 0;
+
+  const totalCost = fuelNeeded * Number(price);
+  const costPerPerson = totalCost / Number(passengers);
+
+  return (
+    <main className="container">
+      <h1 style={{ fontSize: 34 }}>Fuel Cost Calculator</h1>
+      <p className="sub">
+        Calculate your trip's fuel cost and split it between passengers.
+      </p>
+
+      <div className="card">
+        <div className="grid">
+          <div className="f">
+            <label>Trip distance (km)</label>
+            <input
+              type="number"
+              min="0"
+              value={distance}
+              onChange={(e) => setDistance(e.target.value)}
+              placeholder="e.g. 250"
+            />
+          </div>
+
+          <div className="f">
+            <label>Fuel consumption (L/100 km)</label>
+            <input
+              type="number"
+              min="0"
+              step="0.1"
+              value={consumption}
+              onChange={(e) => setConsumption(e.target.value)}
+              placeholder="e.g. 7.5"
+            />
+          </div>
+
+          <div className="f">
+            <label>Fuel price per litre (EGP)</label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              placeholder="e.g. 17.5"
+            />
+          </div>
+
+          <div className="f">
+            <label>Number of passengers</label>
+            <input
+              type="number"
+              min="1"
+              step="1"
+              value={passengers}
+              onChange={(e) => setPassengers(e.target.value)}
+              placeholder="e.g. 4"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <h2>Calculation Results</h2>
+
+        {!valid ? (
+          <p className="sub">
+            Enter all values above to calculate your trip cost.
+          </p>
+        ) : (
+          <>
+            <div className="grid">
+              <div>
+                <p className="sub">Fuel needed</p>
+                <h2>{fuelNeeded.toFixed(2)} litres</h2>
+              </div>
+
+              <div>
+                <p className="sub">Total fuel cost</p>
+                <h2>{totalCost.toFixed(2)} EGP</h2>
+              </div>
+
+              <div>
+                <p className="sub">Cost per passenger</p>
+                <h2>{costPerPerson.toFixed(2)} EGP</h2>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
 function MainApp() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
@@ -473,6 +582,7 @@ function MainApp() {
             <Link to="/cars">My Cars</Link>
             <Link to="/service">Log Service</Link>
             <Link to="/history">History</Link>
+            <Link to="/fuel">Fuel Calculator</Link>
             <button onClick={logout}>Log out</button>
           </nav>
         </header>
@@ -515,7 +625,10 @@ function MainApp() {
           path="/history"
           element={user ? <HistoryPage /> : <Navigate to="/login" />}
         />
-
+<Route
+  path="/fuel"
+  element={user ? <FuelCalculator /> : <Navigate to="/login" />}
+/>
         <Route
           path="/service"
           element={user ? <LogService /> : <Navigate to="/login" />}
