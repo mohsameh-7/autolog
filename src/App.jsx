@@ -24,6 +24,7 @@ function AuthPage({ mode, onLogin }) {
     e.preventDefault();
     setError("");
     setLoading(true);
+
     try {
       const result =
         mode === "register"
@@ -44,57 +45,80 @@ function AuthPage({ mode, onLogin }) {
   }
 
   return (
-    <main className="container" style={{ maxWidth: 450 }}>
-      <div className="card">
-        <h1 style={{ fontSize: 32 }}>
-          {mode === "register" ? "Create account" : "Welcome back"}
-        </h1>
-        <p className="sub">AutoLog — keep your car maintenance organized.</p>
-        <form onSubmit={submit}>
-          {mode === "register" && (
+    <div className="auth-page">
+      <header className="auth-banner">
+        <Link to="/login" className="auth-brand">
+          AutoLog
+        </Link>
+      </header>
+
+      <main className="auth-container">
+        <div className="card">
+          <h1 style={{ fontSize: 32 }}>
+            {mode === "register" ? "Create account" : "Welcome back"}
+          </h1>
+
+          <p className="sub">
+            Your car’s care, all in one place.
+          </p>
+
+          <form onSubmit={submit}>
+            {mode === "register" && (
+              <div className="f">
+                <label>Your name</label>
+                <input
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder="Your name"
+                />
+              </div>
+            )}
+
             <div className="f">
-              <label>Your name</label>
+              <label>Email</label>
               <input
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="Your name"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
               />
             </div>
-          )}
-          <div className="f">
-            <label>Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-            />
-          </div>
-          <div className="f">
-            <label>Password</label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 8 characters"
-            />
-          </div>
-          {error && <p className="err">{error}</p>}
-          <button className="btn" disabled={loading}>
-            {loading ? "Please wait..." : mode === "register" ? "Create account" : "Log in"}
-          </button>
-        </form>
-        <p style={{ marginTop: 18 }}>
-          {mode === "register" ? "Already have an account? " : "New to AutoLog? "}
-          <Link to={mode === "register" ? "/login" : "/register"}>
-            {mode === "register" ? "Log in" : "Create account"}
-          </Link>
-        </p>
-      </div>
-    </main>
+
+            <div className="f">
+              <label>Password</label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 8 characters"
+              />
+            </div>
+
+            {error && <p className="err">{error}</p>}
+
+            <button className="btn" disabled={loading}>
+              {loading
+                ? "Please wait..."
+                : mode === "register"
+                  ? "Create account"
+                  : "Log in"}
+            </button>
+          </form>
+
+          <p style={{ marginTop: 18 }}>
+            {mode === "register"
+              ? "Already have an account? "
+              : "New to AutoLog? "}
+            <Link to={mode === "register" ? "/login" : "/register"}>
+              {mode === "register" ? "Log in" : "Create account"}
+            </Link>
+          </p>
+        </div>
+      </main>
+    </div>
   );
 }
 
@@ -116,40 +140,62 @@ function Dashboard() {
     <main className="container">
       <h1 style={{ fontSize: 34 }}>Dashboard</h1>
       <p className="sub">Your vehicle maintenance at a glance.</p>
+
       {error && <p className="err">{error}</p>}
+
       <div className="grid" style={{ marginTop: 22 }}>
         <div className="card">
           <p className="sub">My vehicles</p>
           <h2 style={{ fontSize: 32 }}>{cars.length}</h2>
           <Link to="/cars">Manage cars →</Link>
         </div>
+
         <div className="card">
           <p className="sub">Recent services</p>
           <h2 style={{ fontSize: 32 }}>{services.length}</h2>
           <Link to="/history">View history →</Link>
         </div>
       </div>
+
       <div className="card">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <h2>Quick actions</h2>
-          <Link className="btn" to="/service">+ Log a service</Link>
+          <Link className="btn" to="/service">
+            + Log a service
+          </Link>
         </div>
+
         <p style={{ marginTop: 12 }}>
           Keep track of repairs, maintenance, dates, and odometer readings.
         </p>
       </div>
+
       <div className="card">
         <h2>Recent maintenance</h2>
+
         {services.length === 0 ? (
           <p className="sub">No service records yet.</p>
         ) : (
           services.map((s) => (
-            <div key={s.id} className="row" style={{ justifyContent: "space-between", padding: "12px 0", borderBottom: "1px solid #e5eaf2" }}>
+            <div
+              key={s.id}
+              className="row"
+              style={{
+                justifyContent: "space-between",
+                padding: "12px 0",
+                borderBottom: "1px solid #e5eaf2",
+              }}
+            >
               <div>
                 <strong>{s.service_type}</strong>
-                <p className="sub">{s.car_name} · {s.service_date}</p>
+                <p className="sub">
+                  {s.car_name} · {s.service_date}
+                </p>
               </div>
-              <span>{Number(s.odometer_km).toLocaleString()} km</span>
+
+              <span>
+                {Number(s.odometer_km).toLocaleString()} km
+              </span>
             </div>
           ))
         )}
@@ -182,6 +228,7 @@ function CarsPage() {
   async function addCar(e) {
     e.preventDefault();
     setError("");
+
     try {
       await api.post("/cars", {
         name,
@@ -189,10 +236,12 @@ function CarsPage() {
         model,
         year: year ? Number(year) : null,
       });
+
       setName("");
       setMake("");
       setModel("");
       setYear("");
+
       await loadCars();
     } catch (err) {
       setError(err.message);
@@ -201,6 +250,7 @@ function CarsPage() {
 
   async function deleteCar(id) {
     if (!window.confirm("Delete this car and its service records?")) return;
+
     try {
       await api.del(`/cars/${id}`);
       await loadCars();
@@ -212,44 +262,91 @@ function CarsPage() {
   return (
     <main className="container">
       <h1 style={{ fontSize: 34 }}>My Cars</h1>
+
       <div className="card">
         <h2>Add a vehicle</h2>
+
         <form onSubmit={addCar}>
           <div className="grid">
             <div className="f">
               <label>Vehicle name *</label>
-              <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="My daily car" />
+              <input
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="My daily car"
+              />
             </div>
+
             <div className="f">
               <label>Make</label>
-              <input value={make} onChange={(e) => setMake(e.target.value)} placeholder="Toyota" />
+              <input
+                value={make}
+                onChange={(e) => setMake(e.target.value)}
+                placeholder="Toyota"
+              />
             </div>
+
             <div className="f">
               <label>Model</label>
-              <input value={model} onChange={(e) => setModel(e.target.value)} placeholder="Corolla" />
+              <input
+                value={model}
+                onChange={(e) => setModel(e.target.value)}
+                placeholder="Corolla"
+              />
             </div>
+
             <div className="f">
               <label>Year</label>
-              <input type="number" value={year} onChange={(e) => setYear(e.target.value)} placeholder="2022" />
+              <input
+                type="number"
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
+                placeholder="2022"
+              />
             </div>
           </div>
+
           <button className="btn">Add car</button>
         </form>
+
         {error && <p className="err">{error}</p>}
       </div>
+
       <div className="card">
         <h2>Your vehicles</h2>
+
         {cars.length === 0 ? (
           <p className="sub">No cars added yet.</p>
-        ) : cars.map((car) => (
-          <div key={car.id} className="row" style={{ justifyContent: "space-between", padding: "14px 0", borderBottom: "1px solid #e5eaf2" }}>
-            <div>
-              <strong>{car.name}</strong>
-              <p className="sub">{[car.make, car.model, car.year].filter(Boolean).join(" ")}</p>
+        ) : (
+          cars.map((car) => (
+            <div
+              key={car.id}
+              className="row"
+              style={{
+                justifyContent: "space-between",
+                padding: "14px 0",
+                borderBottom: "1px solid #e5eaf2",
+              }}
+            >
+              <div>
+                <strong>{car.name}</strong>
+                <p className="sub">
+                  {[car.make, car.model, car.year]
+                    .filter(Boolean)
+                    .join(" ")}
+                </p>
+              </div>
+
+              <button
+                className="btn alt"
+                onClick={() => deleteCar(car.id)}
+              >
+                Delete
+              </button>
             </div>
-            <button className="btn alt" onClick={() => deleteCar(car.id)}>Delete</button>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </main>
   );
@@ -267,9 +364,12 @@ function HistoryPage() {
 
   async function deleteService(id) {
     if (!window.confirm("Delete this service record?")) return;
+
     try {
       await api.del(`/maintenance/${id}`);
-      setServices((current) => current.filter((s) => s.id !== id));
+      setServices((current) =>
+        current.filter((s) => s.id !== id)
+      );
     } catch (err) {
       setError(err.message);
     }
@@ -279,28 +379,53 @@ function HistoryPage() {
     <main className="container">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h1 style={{ fontSize: 34 }}>Service History</h1>
-        <Link className="btn" to="/service">+ Add service</Link>
+        <Link className="btn" to="/service">
+          + Add service
+        </Link>
       </div>
+
       <div className="card">
         {error && <p className="err">{error}</p>}
+
         {services.length === 0 ? (
           <p className="sub">No maintenance records yet.</p>
-        ) : services.map((s) => (
-          <div key={s.id} style={{ padding: "14px 0", borderBottom: "1px solid #e5eaf2" }}>
-            <div className="row" style={{ justifyContent: "space-between" }}>
-              <div>
-                <strong>{s.service_type}</strong>
-                <p className="sub">{s.car_name} · {s.service_date}</p>
-                <p className="sub">{Number(s.odometer_km).toLocaleString()} km</p>
-                {s.note && <p>{s.note}</p>}
-              </div>
-              <div className="row">
-                <Link className="btn alt" to={`/service/${s.id}`}>Edit</Link>
-                <button className="btn alt" onClick={() => deleteService(s.id)}>Delete</button>
+        ) : (
+          services.map((s) => (
+            <div
+              key={s.id}
+              style={{
+                padding: "14px 0",
+                borderBottom: "1px solid #e5eaf2",
+              }}
+            >
+              <div className="row" style={{ justifyContent: "space-between" }}>
+                <div>
+                  <strong>{s.service_type}</strong>
+                  <p className="sub">
+                    {s.car_name} · {s.service_date}
+                  </p>
+                  <p className="sub">
+                    {Number(s.odometer_km).toLocaleString()} km
+                  </p>
+                  {s.note && <p>{s.note}</p>}
+                </div>
+
+                <div className="row">
+                  <Link className="btn alt" to={`/service/${s.id}`}>
+                    Edit
+                  </Link>
+
+                  <button
+                    className="btn alt"
+                    onClick={() => deleteService(s.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </main>
   );
@@ -328,14 +453,21 @@ function MainApp() {
   }
 
   if (checking) {
-    return <main className="container"><p>Loading AutoLog...</p></main>;
+    return (
+      <main className="container">
+        <p>Loading AutoLog...</p>
+      </main>
+    );
   }
 
   return (
     <div className="app">
       {user && (
         <header className="navbar">
-          <Link className="brand" to="/">AutoLog</Link>
+          <Link className="brand" to="/">
+            AutoLog
+          </Link>
+
           <nav className="nav-links">
             <Link to="/">Dashboard</Link>
             <Link to="/cars">My Cars</Link>
@@ -347,14 +479,57 @@ function MainApp() {
       )}
 
       <Routes>
-        <Route path="/login" element={user ? <Navigate to="/" /> : <AuthPage mode="login" onLogin={setUser} />} />
-        <Route path="/register" element={user ? <Navigate to="/" /> : <AuthPage mode="register" onLogin={setUser} />} />
-        <Route path="/" element={user ? <Dashboard /> : <Navigate to="/login" />} />
-        <Route path="/cars" element={user ? <CarsPage /> : <Navigate to="/login" />} />
-        <Route path="/history" element={user ? <HistoryPage /> : <Navigate to="/login" />} />
-        <Route path="/service" element={user ? <LogService /> : <Navigate to="/login" />} />
-        <Route path="/service/:id" element={user ? <LogService /> : <Navigate to="/login" />} />
-        <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
+        <Route
+          path="/login"
+          element={
+            user ? (
+              <Navigate to="/" />
+            ) : (
+              <AuthPage mode="login" onLogin={setUser} />
+            )
+          }
+        />
+
+        <Route
+          path="/register"
+          element={
+            user ? (
+              <Navigate to="/" />
+            ) : (
+              <AuthPage mode="register" onLogin={setUser} />
+            )
+          }
+        />
+
+        <Route
+          path="/"
+          element={user ? <Dashboard /> : <Navigate to="/login" />}
+        />
+
+        <Route
+          path="/cars"
+          element={user ? <CarsPage /> : <Navigate to="/login" />}
+        />
+
+        <Route
+          path="/history"
+          element={user ? <HistoryPage /> : <Navigate to="/login" />}
+        />
+
+        <Route
+          path="/service"
+          element={user ? <LogService /> : <Navigate to="/login" />}
+        />
+
+        <Route
+          path="/service/:id"
+          element={user ? <LogService /> : <Navigate to="/login" />}
+        />
+
+        <Route
+          path="*"
+          element={<Navigate to={user ? "/" : "/login"} />}
+        />
       </Routes>
     </div>
   );
